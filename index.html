@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Surprise For You 💌</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#0a0a0a;color:#fff;font-family:'Montserrat',sans-serif;overflow-x:hidden;}
+
+#envelope-screen{
+  position:fixed;inset:0;background:#0a0a0a;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  z-index:100;transition:opacity 1s ease;
+}
+.env-wrap{position:relative;width:200px;height:140px;cursor:pointer;}
+.envelope{width:200px;height:140px;background:#c0392b;border-radius:4px;position:relative;box-shadow:0 20px 60px rgba(231,76,60,0.4);}
+.env-flap{
+  position:absolute;top:0;left:0;
+  width:0;height:0;
+  border-left:100px solid transparent;
+  border-right:100px solid transparent;
+  border-top:70px solid #e55347;
+  transform-origin:top center;
+  transition:transform 0.8s ease;
+}
+.env-flap.open{transform:rotateX(180deg);}
+.env-body-left{position:absolute;bottom:0;left:0;width:0;height:0;border-left:100px solid #a93226;border-top:70px solid transparent;}
+.env-body-right{position:absolute;bottom:0;right:0;width:0;height:0;border-right:100px solid #a93226;border-top:70px solid transparent;}
+.env-heart{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:32px;animation:pulse 1.5s infinite;}
+.letter{
+  position:absolute;top:10px;left:20px;width:160px;
+  background:#fff9f9;border-radius:4px;padding:12px;
+  transition:transform 0.8s ease 0.3s;
+}
+.letter.rise{transform:translateY(-80px);}
+.letter p{font-size:9px;color:#555;line-height:1.6;}
+.click-hint{margin-top:24px;font-size:12px;color:#e74c3c;letter-spacing:3px;text-transform:uppercase;animation:blink 1.5s infinite;}
+
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+@keyframes pulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.2)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+@keyframes twinkle{0%,100%{opacity:0.2;transform:scale(1)}50%{opacity:1;transform:scale(1.4)}}
+@keyframes wave{0%,100%{height:4px}50%{height:var(--wh)}}
+@keyframes progress{0%{width:0%}100%{width:100%}}
+@keyframes rain{to{transform:translateY(110vh) rotate(360deg);opacity:0}}
+
+#main-screen{opacity:0;pointer-events:none;transition:opacity 1.2s ease;}
+#main-screen.show{opacity:1;pointer-events:all;}
+
+.stars{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
+.star{position:absolute;background:#fff;border-radius:50%;animation:twinkle var(--d) infinite var(--delay);}
+
+.hero{
+  position:relative;z-index:1;min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:2rem 1rem;text-align:center;
+}
+.roses{font-size:28px;letter-spacing:8px;margin-bottom:1.5rem;animation:float 3s ease-in-out infinite;}
+.for-label{font-size:11px;letter-spacing:5px;color:#e74c3c;text-transform:uppercase;margin-bottom:0.5rem;}
+.hero-name{
+  font-family:'Playfair Display',serif;font-size:64px;font-style:italic;
+  background:linear-gradient(135deg,#ff6b9d,#ff9a9e,#fecfef);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  line-height:1.1;margin-bottom:0.5rem;
+}
+.hero-subtitle{font-size:13px;letter-spacing:3px;color:#888;margin-bottom:3rem;}
+.scroll-hint{font-size:11px;color:#555;letter-spacing:2px;animation:bounce 2s infinite;}
+
+.section{position:relative;z-index:1;padding:4rem 1.5rem;max-width:620px;margin:0 auto;}
+.section-title{font-size:10px;letter-spacing:4px;color:#e74c3c;text-transform:uppercase;margin-bottom:1.5rem;text-align:center;}
+
+.reveal-card{
+  background:rgba(255,255,255,0.03);border:0.5px solid rgba(255,107,157,0.2);
+  border-radius:20px;padding:2.5rem 2rem;text-align:center;
+}
+.quote-mark{font-family:'Playfair Display',serif;font-size:80px;color:#e74c3c;line-height:0.5;opacity:0.3;margin-bottom:1rem;}
+.message-text{font-family:'Playfair Display',serif;font-size:17px;font-style:italic;line-height:1.9;color:#f0e0e5;}
+
+.photos-section{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:2rem;}
+.photo-card{
+  aspect-ratio:4/5;background:rgba(255,255,255,0.04);
+  border:0.5px solid rgba(255,107,157,0.15);border-radius:16px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;overflow:hidden;position:relative;
+}
+.photo-card img{width:100%;height:100%;object-fit:cover;border-radius:16px;}
+.photo-card .photo-num{font-size:32px;}
+.photo-card p{font-size:11px;color:#888;letter-spacing:1px;}
+.photo-card.big{grid-column:span 2;aspect-ratio:16/7;}
+.photo-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(0,0,0,0.6),transparent);
+  display:flex;align-items:flex-end;padding:1rem;
+}
+.photo-caption{font-size:12px;color:#ffcce0;font-style:italic;}
+
+.timeline{position:relative;padding-left:2rem;}
+.timeline::before{content:'';position:absolute;left:0;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,#e74c3c,transparent);}
+.tl-item{position:relative;margin-bottom:2rem;padding-left:1rem;}
+.tl-dot{position:absolute;left:-2.4rem;top:4px;width:10px;height:10px;border-radius:50%;background:#e74c3c;box-shadow:0 0 10px #e74c3c;}
+.tl-date{font-size:10px;color:#e74c3c;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;}
+.tl-text{font-size:14px;color:#ccc;line-height:1.6;}
+
+.countdown-wrap{display:flex;gap:1rem;justify-content:center;margin:2rem 0;flex-wrap:wrap;}
+.cnt-box{
+  display:flex;flex-direction:column;align-items:center;
+  background:rgba(231,76,60,0.08);border:0.5px solid rgba(231,76,60,0.2);
+  border-radius:16px;padding:1.2rem 1.5rem;min-width:70px;
+}
+.cnt-num{font-size:36px;font-weight:500;color:#ff9a9e;line-height:1;}
+.cnt-lbl{font-size:9px;color:#888;letter-spacing:2px;margin-top:6px;text-transform:uppercase;}
+
+.music-player{
+  background:rgba(255,255,255,0.03);border:0.5px solid rgba(255,107,157,0.2);
+  border-radius:20px;padding:1.5rem;display:flex;align-items:center;gap:1.2rem;
+}
+.album-art{
+  width:56px;height:56px;border-radius:12px;
+  background:linear-gradient(135deg,#e74c3c,#c0392b);
+  display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;
+}
+.track-info{flex:1;}
+.track-title{font-size:14px;font-weight:500;color:#f0e0e5;margin-bottom:2px;}
+.track-artist{font-size:11px;color:#888;}
+.progress{height:3px;background:rgba(255,255,255,0.1);border-radius:2px;margin-top:10px;overflow:hidden;}
+.progress-fill{height:100%;width:35%;background:linear-gradient(to right,#e74c3c,#ff9a9e);border-radius:2px;animation:progress 8s linear infinite;}
+.waveform{display:flex;gap:3px;align-items:center;height:24px;}
+.waveform span{display:block;width:3px;background:rgba(231,76,60,0.5);border-radius:2px;animation:wave var(--wt) infinite var(--wd);}
+
+.final-section{text-align:center;padding:4rem 1.5rem 5rem;position:relative;z-index:1;}
+.final-hearts{font-size:20px;letter-spacing:6px;margin-bottom:1.5rem;animation:float 4s ease-in-out infinite;}
+.final-name{font-family:'Playfair Display',serif;font-size:32px;font-style:italic;color:#ff9a9e;}
+.surprise-btn{
+  background:rgba(231,76,60,0.15);border:0.5px solid rgba(231,76,60,0.4);
+  color:#ff9a9e;padding:12px 28px;border-radius:40px;cursor:pointer;
+  font-size:12px;letter-spacing:2px;margin-top:1rem;font-family:'Montserrat',sans-serif;
+}
+.heart-rain{position:fixed;pointer-events:none;inset:0;z-index:200;display:none;}
+.h-drop{position:absolute;top:-20px;font-size:16px;animation:rain 4s linear forwards;}
+
+@media(max-width:480px){
+  .hero-name{font-size:44px;}
+  .cnt-num{font-size:28px;}
+  .message-text{font-size:15px;}
+}
+</style>
+</head>
+<body>
+
+<div id="envelope-screen">
+  <div class="env-wrap" onclick="openEnvelope()">
+    <div class="envelope">
+      <div class="env-flap" id="flap"></div>
+      <div class="env-body-left"></div>
+      <div class="env-body-right"></div>
+      <div class="letter" id="letter">
+        <p>My dearest GIRL_NAME,<br><br>I have something special to show you. Something I made just for you, with all my heart...</p>
+      </div>
+      <div class="env-heart">💌</div>
+    </div>
+  </div>
+  <p class="click-hint">tap to open</p>
+</div>
+
+<div id="main-screen">
+  <div class="stars" id="stars"></div>
+
+  <div class="hero">
+    <div class="roses">🌹 🌹 🌹</div>
+    <p class="for-label">a surprise for</p>
+    <h1 class="hero-name">GIRL_NAME</h1>
+    <p class="hero-subtitle">you are my everything</p>
+    <p class="scroll-hint">↓ scroll down ↓</p>
+  </div>
+
+  <div class="section">
+    <p class="section-title">✦ a message from the heart ✦</p>
+    <div class="reveal-card">
+      <div class="quote-mark">"</div>
+      <p class="message-text">LOVE_MESSAGE</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <p class="section-title">✦ our memories ✦</p>
+    <div class="photos-section">
+      <div class="photo-card big">
+        <div class="photo-num">📸</div>
+        <p>your favourite photo here</p>
+        <div class="photo-overlay"><span class="photo-caption">the day everything changed ✨</span></div>
+      </div>
+      <div class="photo-card">
+        <div class="photo-num">🌅</div>
+        <p>memory 2</p>
+      </div>
+      <div class="photo-card">
+        <div class="photo-num">🌸</div>
+        <p>memory 3</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <p class="section-title">✦ our story ✦</p>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <p class="tl-date">DATE_1</p>
+        <p class="tl-text">STORY_1</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <p class="tl-date">DATE_2</p>
+        <p class="tl-text">STORY_2</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <p class="tl-date">Today</p>
+        <p class="tl-text">Still falling more in love with you every single day. ♾️</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" style="text-align:center;">
+    <p class="section-title">✦ together for ✦</p>
+    <div class="countdown-wrap">
+      <div class="cnt-box"><span class="cnt-num" id="cdays">0</span><span class="cnt-lbl">days</span></div>
+      <div class="cnt-box"><span class="cnt-num" id="chrs">0</span><span class="cnt-lbl">hours</span></div>
+      <div class="cnt-box"><span class="cnt-num" id="cmins">0</span><span class="cnt-lbl">mins</span></div>
+      <div class="cnt-box"><span class="cnt-num" id="csecs">0</span><span class="cnt-lbl">secs</span></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <p class="section-title">✦ our song ✦</p>
+    <div class="music-player">
+      <div class="album-art">🎵</div>
+      <div class="track-info">
+        <p class="track-title">SONG_NAME</p>
+        <p class="track-artist">ARTIST_NAME · Our Song 💕</p>
+        <div class="progress"><div class="progress-fill"></div></div>
+      </div>
+      <div class="waveform" id="wv"></div>
+    </div>
+  </div>
+
+  <div class="final-section">
+    <div class="final-hearts">💕 💖 💕</div>
+    <p style="font-size:13px;color:#666;letter-spacing:2px;margin-bottom:0.5rem;">with all my love,</p>
+    <p class="final-name">BOY_NAME 💌</p>
+    <br>
+    <button class="surprise-btn" onclick="triggerHearts()">tap for a surprise 🎉</button>
+  </div>
+</div>
+
+<div class="heart-rain" id="heartRain"></div>
+
+<script>
+  function makeStars() {
+    const s = document.getElementById('stars');
+    for (let i = 0; i < 100; i++) {
+      const el = document.createElement('div');
+      el.className = 'star';
+      const size = Math.random() * 2.5 + 1;
+      el.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${2+Math.random()*3}s;--delay:${Math.random()*3}s;`;
+      s.appendChild(el);
+    }
+  }
+  makeStars();
+
+  function makeWave() {
+    const w = document.getElementById('wv');
+    for (let i = 0; i < 14; i++) {
+      const sp = document.createElement('span');
+      const h = Math.floor(4 + Math.random() * 18);
+      sp.style.cssText = `--wh:${h}px;--wt:${0.6+Math.random()*0.8}s;--wd:${Math.random()*0.5}s;`;
+      w.appendChild(sp);
+    }
+  }
+  makeWave();
+
+  function openEnvelope() {
+    document.getElementById('flap').classList.add('open');
+    document.getElementById('letter').classList.add('rise');
+    setTimeout(() => {
+      document.getElementById('envelope-screen').style.opacity = '0';
+      document.getElementById('envelope-screen').style.pointerEvents = 'none';
+      document.getElementById('main-screen').classList.add('show');
+    }, 1200);
+  }
+
+  const startDate = new Date('START_DATE');
+
+  function updateTimer() {
+    const diff = Date.now() - startDate;
+    const d = Math.floor(diff / (1000*60*60*24));
+    const h = Math.floor((diff % (1000*60*60*24)) / (1000*60*60));
+    const m = Math.floor((diff % (1000*60*60)) / (1000*60));
+    const s = Math.floor((diff % (1000*60)) / 1000);
+    document.getElementById('cdays').textContent = d;
+    document.getElementById('chrs').textContent = h;
+    document.getElementById('cmins').textContent = m;
+    document.getElementById('csecs').textContent = s;
+  }
+  updateTimer();
+  setInterval(updateTimer, 1000);
+
+  function triggerHearts() {
+    const rain = document.getElementById('heartRain');
+    rain.style.display = 'block';
+    const emojis = ['💕','💖','💗','🌸','✨','💝','🌹','💫','🎀'];
+    for (let i = 0; i < 50; i++) {
+      setTimeout(() => {
+        const h = document.createElement('div');
+        h.className = 'h-drop';
+        h.style.left = Math.random() * 100 + '%';
+        h.style.animationDelay = Math.random() * 1.5 + 's';
+        h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        rain.appendChild(h);
+        setTimeout(() => h.remove(), 5000);
+      }, i * 60);
+    }
+    setTimeout(() => rain.style.display = 'none', 7000);
+  }
+</script>
+
+</body>
+</html>
